@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Signup - AI Interview Assistant{% endblock %}
+
+{% block body_class %}gradient-indigo-purple{% endblock %}
+
+{% block public_content %}
+<div class="w-full max-w-md">
+    <a href="/" class="inline-flex items-center text-white/80 hover:text-white mb-6 transition gap-2 group">
+        <i class="fas fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
+        Back to Home
+    </a>
+
+    <div class="glass-card rounded-3xl p-8 md:p-10">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl mb-4 shadow-inner">
+                <i class="fas fa-user-plus text-2xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800">Create Account</h2>
+            <p class="text-gray-500 mt-2">Verify your email and start practicing</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-5 space-y-2">
+                    {% for category, message in messages %}
+                        <div class="px-4 py-3 rounded-xl text-sm font-semibold
+                            {% if category == 'success' %}
+                                bg-green-100 text-green-700
+                            {% else %}
+                                bg-red-100 text-red-700
+                            {% endif %}
+                        ">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="/signup" method="POST" class="space-y-5">
+            <div class="input-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Full Name</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
+                        <i class="fas fa-user"></i>
+                    </span>
+                    <input type="text" name="name"
+                           class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                           placeholder="John Doe" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Email Address</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
+                        <i class="fas fa-envelope"></i>
+                    </span>
+                    <input type="email" name="email"
+                           class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                           placeholder="name@example.com" required>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-1.5 ml-1">
+                    <i class="fas fa-envelope-circle-check mr-1"></i>
+                    A verification link will be sent to this email.
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" name="password"
+                           minlength="8"
+                           class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                           placeholder="••••••••" required>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-1.5 ml-1">
+                    <i class="fas fa-info-circle mr-1"></i> Must be at least 8 characters long.
+                </p>
+            </div>
+
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                    <input id="terms" type="checkbox" required class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                </div>
+                <label for="terms" class="ml-2 text-xs text-gray-500 leading-normal">
+                    I agree to the <a href="#" class="text-indigo-600 hover:underline font-medium">Terms of Service</a>
+                    and <a href="#" class="text-indigo-600 hover:underline font-medium">Privacy Policy</a>.
+                </label>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition transform active:scale-[0.98] flex items-center justify-center gap-2 mt-2">
+                Create Account <i class="fas fa-arrow-right text-sm"></i>
+            </button>
+        </form>
+
+        <div class="relative my-8 text-center">
+            <hr class="border-gray-100">
+            <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-xs text-gray-400 uppercase tracking-widest font-medium">
+                Social Sign up
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+            <a href="/google-login"
+               class="flex items-center justify-center gap-2 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition text-sm font-medium text-gray-700">
+                <img src="https://www.svgrepo.com/show/355037/google.svg" class="w-4 h-4" alt="Google">
+                Continue with Google
+            </a>
+        </div>
+
+        <p class="text-center mt-10 text-sm text-gray-600">
+            Already have an account?
+            <a href="/login" class="text-indigo-600 font-bold hover:underline">Log in</a>
+        </p>
+    </div>
+
+    <div class="mt-8 flex justify-center items-center gap-6 opacity-60">
+        <div class="flex items-center gap-2 text-white text-[10px] uppercase tracking-widest font-bold">
+            <i class="fas fa-shield-alt text-lg"></i> Secure Data
+        </div>
+        <div class="flex items-center gap-2 text-white text-[10px] uppercase tracking-widest font-bold">
+            <i class="fas fa-envelope-circle-check text-lg"></i> Email Verification
+        </div>
+    </div>
+</div>
+{% endblock %}

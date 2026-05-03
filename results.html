@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Sessions | AI Prep{% endblock %}
+
+{% block content %}
+<div class="min-h-screen pb-20">
+
+    <!-- Header -->
+    <div class="mb-10 flex flex-col md:flex-row justify-between gap-6">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white">📊 Interview Sessions</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-2 text-lg">
+                Session-wise performance reports powered by AI.
+            </p>
+        </div>
+    </div>
+
+    {% if sessions %}
+    <!-- Sessions Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        {% for s in sessions %}
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+
+            <!-- Header -->
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white">
+                        {{ s.role }}
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        {{ s.level }} • {{ s.interview_type }}
+                    </p>
+                </div>
+
+                <span class="px-3 py-1 text-xs rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
+                    {{ s.started_at }}
+                </span>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-4 text-center mb-5">
+
+                <div>
+                    <p class="text-xs text-gray-400 uppercase">Questions</p>
+                    <p class="text-lg font-bold text-gray-800 dark:text-white">
+                        {{ s.total_questions }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs text-gray-400 uppercase">Avg Score</p>
+                    <p class="text-lg font-bold text-indigo-600">
+                        {{ "%.1f"|format(s.average_score or 0) }}/10
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs text-gray-400 uppercase">Emotion</p>
+                    <p class="text-lg font-bold text-purple-500">
+                        {{ s.dominant_emotion or "N/A" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3">
+
+                <a href="/session-report/{{ s.id }}"
+                   class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl font-medium">
+                    View Report
+                </a>
+
+                <form action="/generate-session-report/{{ s.id }}" method="POST" class="flex-1">
+                    <button class="w-full bg-gray-800 hover:bg-gray-700 text-white py-2 rounded-xl font-medium">
+                        Generate AI Report
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="bg-white dark:bg-gray-800 p-16 rounded-[3rem] text-center border border-gray-100 dark:border-gray-700 shadow-sm">
+
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">
+            No Sessions Found
+        </h2>
+
+        <p class="text-gray-500 dark:text-gray-400 mb-6">
+            You haven't completed any interview sessions yet.
+        </p>
+
+        <a href="{{ url_for('practice') }}"
+           class="bg-indigo-600 text-white px-8 py-3 rounded-2xl font-bold hover:bg-indigo-700">
+            Start Interview
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics | AI Prep{% endblock %}
+
+{% block extra_css %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block page_title %}Performance Analytics{% endblock %}
+
+{% block content %}
+<!-- Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-indigo-100 text-center">
+        <p class="text-gray-500 font-medium">Total Interviews</p>
+        <h2 class="text-4xl font-bold text-indigo-600">{{ stats.total_interviews }}</h2>
+    </div>
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-indigo-100 text-center">
+        <p class="text-gray-500 font-medium">Average Score</p>
+        <h2 class="text-4xl font-bold text-emerald-500">{{ stats.avg_score }}/10</h2>
+    </div>
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-indigo-100 text-center">
+        <p class="text-gray-500 font-medium">Questions Attempted</p>
+        <h2 class="text-4xl font-bold text-orange-500">{{ stats.total_answers }}</h2>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+    <!-- Line Chart -->
+    <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+        <h3 class="text-xl font-bold text-gray-800 mb-6">Performance Trend</h3>
+        <canvas id="performanceChart"></canvas>
+    </div>
+
+    <!-- Domain Strength -->
+    <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+        <h3 class="text-xl font-bold text-gray-800 mb-6">Recent Activity Log</h3>
+        <div class="overflow-y-auto max-h-[300px]">
+            {% for item in history %}
+            <div class="flex items-center justify-between p-4 mb-3 bg-slate-50 rounded-2xl">
+                <div>
+                    <p class="font-bold text-gray-800">{{ item.role }}</p>
+                    <p class="text-xs text-gray-500">{{ item.created_at }}</p>
+                </div>
+                <div class="text-right">
+                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold">
+                        Score: {{ item.score }}
+                    </span>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-10">No interviews recorded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Chart.js Configuration
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ graph_labels | tojson }},
+            datasets: [{
+                label: 'Interview Score',
+                data: {{ graph_scores | tojson }},
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointBackgroundColor: '#4f46e5'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, max: 10 }
+            }
+        }
+    });
+</script>
+{% endblock %}

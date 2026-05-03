@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | AI Prep{% endblock %}
+
+{% block content %}
+<!-- Main Container with Cyber-Grid Background -->
+<div class="min-h-screen bg-[#030712] text-slate-200 font-sans relative overflow-hidden">
+    
+    <!-- Futuristic Background Elements -->
+    <!-- 1. The Grid Pattern -->
+    <div class="absolute inset-0 z-0 opacity-20" 
+         style="background-image: radial-gradient(#1e293b 1px, transparent 1px); background-size: 30px 30px;">
+    </div>
+    
+    <!-- 2. Animated Moving Glows -->
+    <div class="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] bg-indigo-600/15 rounded-full blur-[120px] animate-pulse"></div>
+    <div class="absolute bottom-[-5%] right-[-5%] w-[45%] h-[45%] bg-blue-600/15 rounded-full blur-[120px] animate-pulse" style="animation-delay: 2s;"></div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-12">
+            <div>
+                <nav class="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-3">
+                    <span class="text-indigo-500">Terminal</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m9 18 6-6-6-6"/></svg>
+                    <span>System Analytics</span>
+                </nav>
+                <h1 class="text-5xl font-black tracking-tighter text-white italic">
+                    SYSTEM <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">INSIGHTS</span>
+                </h1>
+                <p class="text-slate-400 mt-2 font-bold text-sm uppercase tracking-wide flex items-center gap-2">
+                    <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    Platform Operational & Secure
+                </p>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="/admin/users" 
+                   class="relative group overflow-hidden bg-white text-black px-8 py-4 rounded-2xl font-black transition-all shadow-2xl shadow-white/10 flex items-center gap-3">
+                    <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <span class="relative z-10 group-hover:text-white transition-colors flex items-center gap-2 uppercase tracking-tighter text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Manage Users
+                    </span>
+                </a>
+            </div>
+        </div>
+
+        <!-- High-Performance Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            
+            <!-- Card 1 -->
+            <div class="relative group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-blue-600 rounded-[2rem] blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                <div class="relative bg-slate-900/60 border border-slate-800/50 backdrop-blur-xl p-8 rounded-[2rem]">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="p-3 bg-indigo-500/10 rounded-2xl text-indigo-400 border border-indigo-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <span class="text-[10px] font-black text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-lg border border-emerald-400/20">+5.2%</span>
+                    </div>
+                    <h3 class="text-slate-500 text-[10px] font-black tracking-[0.2em] uppercase">Total Users</h3>
+                    <p class="text-4xl font-black text-white mt-1 italic tracking-tighter">{{ stats.total_users }}</p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="relative group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-[2rem] blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                <div class="relative bg-slate-900/60 border border-slate-800/50 backdrop-blur-xl p-8 rounded-[2rem]">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="p-3 bg-blue-500/10 rounded-2xl text-blue-400 border border-blue-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <span class="text-[10px] font-black text-blue-400 bg-blue-400/10 px-2 py-1 rounded-lg border border-blue-400/20 uppercase">Live</span>
+                    </div>
+                    <h3 class="text-slate-500 text-[10px] font-black tracking-[0.2em] uppercase">Total Sessions</h3>
+                    <p class="text-4xl font-black text-white mt-1 italic tracking-tighter">{{ stats.total_sessions }}</p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="relative group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-[2rem] blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                <div class="relative bg-slate-900/60 border border-slate-800/50 backdrop-blur-xl p-8 rounded-[2rem]">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="p-3 bg-purple-500/10 rounded-2xl text-purple-400 border border-purple-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                    </div>
+                    <h3 class="text-slate-500 text-[10px] font-black tracking-[0.2em] uppercase">Total Answers</h3>
+                    <p class="text-4xl font-black text-white mt-1 italic tracking-tighter">{{ stats.total_answers }}</p>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="relative group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-orange-600 rounded-[2rem] blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                <div class="relative bg-slate-900/60 border border-slate-800/50 backdrop-blur-xl p-8 rounded-[2rem]">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="p-3 bg-amber-500/10 rounded-2xl text-amber-400 border border-amber-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20"/><path d="m17 5-5 5-5-5"/><path d="m17 14-5 5-5-5"/></svg>
+                        </div>
+                        <span class="text-[10px] font-black text-amber-400 bg-amber-400/10 px-2 py-1 rounded-lg border border-amber-400/20 uppercase">High</span>
+                    </div>
+                    <h3 class="text-slate-500 text-[10px] font-black tracking-[0.2em] uppercase">Avg Score</h3>
+                    <p class="text-4xl font-black text-white mt-1 italic tracking-tighter">{{ stats.avg_score }}%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Center Section -->
+        <div class="relative group">
+            <div class="absolute -inset-0.5 bg-gradient-to-b from-indigo-500/20 to-transparent rounded-[3rem] blur-xl opacity-20"></div>
+            
+            <div class="relative bg-slate-900/40 border border-slate-800/50 backdrop-blur-3xl rounded-[3rem] p-10 shadow-2xl">
+                <div class="flex items-center justify-between mb-10">
+                    <h2 class="text-2xl font-black text-white uppercase tracking-tight italic">Control Center</h2>
+                    <div class="h-px flex-1 bg-gradient-to-r from-slate-800 to-transparent mx-8"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- Action 1 -->
+                    <a href="/admin/users" class="group relative p-1 rounded-[2rem] overflow-hidden transition-all hover:scale-[1.03]">
+                        <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/40 to-purple-600/40 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10 bg-[#0a0f1d] p-8 rounded-[calc(2rem-4px)] border border-slate-800 group-hover:border-indigo-500/30 h-full transition-all">
+                            <div class="w-14 h-14 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-indigo-600 transition-all duration-500">
+                                <svg class="text-indigo-400 group-hover:text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h10"/></svg>
+                            </div>
+                            <h3 class="text-xl font-black text-white uppercase tracking-tighter">User Database</h3>
+                            <p class="text-slate-500 text-sm mt-2 leading-relaxed font-medium">Audit registered students, performance metrics & account status.</p>
+                        </div>
+                    </a>
+
+                    <!-- Action 2 -->
+                    <a href="/dashboard" class="group relative p-1 rounded-[2rem] overflow-hidden transition-all hover:scale-[1.03]">
+                        <div class="absolute inset-0 bg-gradient-to-br from-slate-500/40 to-slate-400/40 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10 bg-[#0a0f1d] p-8 rounded-[calc(2rem-4px)] border border-slate-800 group-hover:border-slate-500/30 h-full transition-all">
+                            <div class="w-14 h-14 bg-slate-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-slate-500 transition-all duration-500">
+                                <svg class="text-slate-400 group-hover:text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            </div>
+                            <h3 class="text-xl font-black text-white uppercase tracking-tighter">Live App</h3>
+                            <p class="text-slate-500 text-sm mt-2 leading-relaxed font-medium">Switch to the standard user-facing platform interface.</p>
+                        </div>
+                    </a>
+
+                    <!-- Action 3 -->
+                    <a href="/logout" class="group relative p-1 rounded-[2rem] overflow-hidden transition-all hover:scale-[1.03]">
+                        <div class="absolute inset-0 bg-gradient-to-br from-red-500/40 to-orange-600/40 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10 bg-[#0a0f1d] p-8 rounded-[calc(2rem-4px)] border border-slate-800 group-hover:border-red-500/30 h-full transition-all">
+                            <div class="w-14 h-14 bg-red-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-red-500 transition-all duration-500">
+                                <svg class="text-red-500 group-hover:text-white" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                            </div>
+                            <h3 class="text-xl font-black text-white uppercase tracking-tighter">Terminate</h3>
+                            <p class="text-slate-500 text-sm mt-2 leading-relaxed font-medium">Safely sign out and encrypt the current administrative session.</p>
+                        </div>
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- System Footer -->
+        <div class="mt-16 flex flex-col items-center">
+            <div class="h-px w-24 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent mb-6"></div>
+            <p class="text-slate-600 text-[10px] font-black uppercase tracking-[0.5em]">
+                Secure Admin Terminal / Faisalabad Core v2.0
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Premium font loading */
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+    
+    body { font-family: 'Space Grotesk', sans-serif; }
+    h1, h2, h3, .font-black { font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #030712; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #312e81; }
+</style>
+{% endblock %}

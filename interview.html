@@ -1,0 +1,654 @@
+{% extends "base.html" %}
+
+{% block title %}Live Interview | AI Prep{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pulse-ring {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(79, 70, 229, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+
+    .hidden-el {
+        display: none;
+    }
+
+    .answer-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid #d1d5db;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        margin-top: 24px;
+    }
+
+    .dark .answer-container {
+        background: #1f2937;
+        border-color: #374151;
+    }
+
+    .answer-container textarea {
+        flex: 1;
+        border: none;
+        outline: none;
+        resize: none;
+        min-height: 56px;
+        max-height: 140px;
+        font-size: 15px;
+        color: #111827;
+        background: transparent;
+    }
+
+    .dark .answer-container textarea {
+        color: #f9fafb;
+    }
+
+    .dark .answer-container textarea::placeholder {
+        color: #9ca3af;
+    }
+
+    .answer-container button {
+        border: none;
+        color: white;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .answer-container button:hover {
+        transform: translateY(-1px);
+    }
+
+    #micBtn {
+        background: #4f46e5;
+    }
+
+    #micBtn:hover {
+        background: #4338ca;
+    }
+
+    #sendBtn {
+        background: #10b981;
+    }
+
+    #sendBtn:hover {
+        background: #059669;
+    }
+
+    #micBtn:disabled,
+    #sendBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .camera-wrapper {
+        position: relative;
+        width: 320px;
+        height: 240px;
+        margin: auto;
+    }
+
+    #video {
+        width: 320px;
+        height: 240px;
+        object-fit: cover;
+    }
+
+    #faceGuide {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 210px;
+        height: 220px;
+        transform: translate(-50%, -50%);
+        border: 3px dashed red;
+        border-radius: 50%;
+        pointer-events: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+    }
+
+    #faceGuide.good {
+        border-color: #22c55e;
+        box-shadow: 0 0 18px rgba(34, 197, 94, 0.6);
+    }
+
+    #faceGuide.bad {
+        border-color: #ef4444;
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+    }
+
+    #face-position-status {
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-8 md:p-12 text-center border border-gray-100 dark:border-gray-700">
+    
+    <div id="question-container" class="mb-10">
+        <span class="text-indigo-500 font-bold uppercase tracking-widest text-sm">
+            AI Generated Question
+        </span>
+
+        <h2 id="question-text" class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white mt-4 leading-relaxed">
+            Preparing your first question...
+        </h2>
+    </div>
+
+    <div class="mt-6 flex flex-col items-center mb-6">
+        <div class="camera-wrapper">
+            <video id="video" width="320" height="240" autoplay muted playsinline class="rounded-xl border border-gray-200 dark:border-gray-600 bg-black"></video>
+            <div id="faceGuide" class="bad"></div>
+        </div>
+
+        <p id="face-position-status" class="text-red-500">
+            Keep your face inside the dotted guide
+        </p>
+        
+        <p id="emotion-label" class="mt-3 text-lg font-bold text-indigo-600 dark:text-indigo-400">
+            Emotion: Loading models...
+        </p>
+    </div>
+
+    <p id="status-text" class="text-gray-500 dark:text-gray-400 font-medium">
+        Type your answer or use the microphone
+    </p>
+
+    <div class="answer-container">
+        <textarea id="answerInput" placeholder="Type your answer or use mic..."></textarea>
+
+        <button id="micBtn" title="Use microphone">
+            <i class="fas fa-microphone" id="mic-icon"></i>
+        </button>
+
+        <button id="sendBtn" title="Submit answer">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+
+    <div id="result-container" class="mt-10 p-6 bg-indigo-50 dark:bg-gray-700 rounded-2xl border border-indigo-200 dark:border-gray-600 hidden-el text-left">
+        <p class="text-xs text-indigo-500 dark:text-indigo-300 uppercase font-bold mb-2">
+            AI Evaluation Result
+        </p>
+
+        <p class="text-lg font-bold text-gray-800 dark:text-white">
+            Rating: <span id="result-rating"></span>
+        </p>
+
+        <p class="text-md text-gray-700 dark:text-gray-200 mt-2">
+            Score: <span id="result-score"></span>/10
+        </p>
+
+        <p class="text-gray-600 dark:text-gray-300 mt-3" id="result-feedback"></p>
+
+        <div class="mt-6 text-right">
+            <button id="next-btn" class="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-3 rounded-xl font-bold transition-all">
+                Next Question <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const questionText = document.getElementById('question-text');
+    const statusText = document.getElementById('status-text');
+    const answerInput = document.getElementById('answerInput');
+    const micBtn = document.getElementById('micBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const nextBtn = document.getElementById('next-btn');
+    const resultContainer = document.getElementById('result-container');
+    const resultRating = document.getElementById('result-rating');
+    const resultScore = document.getElementById('result-score');
+    const resultFeedback = document.getElementById('result-feedback');
+
+    const video = document.getElementById('video');
+    const emotionLabel = document.getElementById('emotion-label');
+    const faceGuide = document.getElementById('faceGuide');
+    const facePositionStatus = document.getElementById('face-position-status');
+
+    let recognition = null;
+    let isListening = false;
+    let finalTranscript = "";
+    let emotionInterval = null;
+    let currentQuestionNo = 1;
+
+    let emotionBuffer = [];
+    const MAX_EMOTION_FRAMES = 12;
+    const CONFIDENCE_THRESHOLD = 0.50;
+
+    function resetEmotionBuffer() {
+        emotionBuffer = [];
+    }
+
+    function addEmotionFrame(expressions) {
+        if (!expressions) return;
+
+        emotionBuffer.push({
+            happy: expressions.happy || 0,
+            sad: expressions.sad || 0,
+            angry: expressions.angry || 0,
+            fearful: expressions.fearful || 0,
+            surprised: expressions.surprised || 0,
+            neutral: expressions.neutral || 0,
+            disgusted: expressions.disgusted || 0
+        });
+
+        if (emotionBuffer.length > MAX_EMOTION_FRAMES) {
+            emotionBuffer.shift();
+        }
+    }
+
+    function getFinalEmotion() {
+        if (emotionBuffer.length === 0) {
+            return {
+                dominant_emotion: "uncertain",
+                confidence: 0,
+                expressions: {
+                    happy: 0,
+                    sad: 0,
+                    angry: 0,
+                    fearful: 0,
+                    surprised: 0,
+                    neutral: 0,
+                    disgusted: 0
+                }
+            };
+        }
+
+        let avg = {
+            happy: 0,
+            sad: 0,
+            angry: 0,
+            fearful: 0,
+            surprised: 0,
+            neutral: 0,
+            disgusted: 0
+        };
+
+        emotionBuffer.forEach(frame => {
+            Object.keys(avg).forEach(key => {
+                avg[key] += frame[key] || 0;
+            });
+        });
+
+        Object.keys(avg).forEach(key => {
+            avg[key] = avg[key] / emotionBuffer.length;
+        });
+
+        let dominant = "neutral";
+        let maxConfidence = 0;
+
+        Object.entries(avg).forEach(([emotion, value]) => {
+            if (value > maxConfidence) {
+                maxConfidence = value;
+                dominant = emotion;
+            }
+        });
+
+        if (maxConfidence < CONFIDENCE_THRESHOLD) {
+            dominant = "uncertain";
+        }
+
+        return {
+            dominant_emotion: dominant,
+            confidence: maxConfidence,
+            expressions: avg
+        };
+    }
+
+    function formatEmotionLabel(emotion, confidence) {
+        const percent = Math.round(confidence * 100);
+
+        if (emotion === "happy") return `😊 Confident (${percent}%)`;
+        if (emotion === "sad") return `😟 Sad (${percent}%)`;
+        if (emotion === "fearful") return `😰 Nervous (${percent}%)`;
+        if (emotion === "angry") return `😠 Stressed (${percent}%)`;
+        if (emotion === "surprised") return `😮 Surprised (${percent}%)`;
+        if (emotion === "disgusted") return `😣 Uncomfortable (${percent}%)`;
+        if (emotion === "uncertain") return `❔ Uncertain (${percent}%)`;
+
+        return `😐 Neutral (${percent}%)`;
+    }
+
+    function captureFrame() {
+        if (!video || !video.videoWidth || !video.videoHeight) {
+            return null;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        return canvas.toDataURL("image/jpeg", 0.8);
+    }
+
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onresult = (event) => {
+            let interimTranscript = "";
+
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                let transcript = event.results[i][0].transcript;
+
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript + " ";
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+
+            answerInput.value = (finalTranscript + interimTranscript).trim();
+        };
+
+        recognition.onstart = () => {
+            isListening = true;
+            micBtn.classList.add('pulse-ring');
+            statusText.innerText = "I'm listening... speak clearly";
+        };
+
+        recognition.onend = () => {
+            micBtn.classList.remove('pulse-ring');
+
+            if (isListening) {
+                recognition.start();
+            } else {
+                statusText.innerText = "You can edit your answer and submit";
+            }
+        };
+
+        recognition.onerror = () => {
+            isListening = false;
+            micBtn.classList.remove('pulse-ring');
+            statusText.innerText = "Speech recognition error. Please try again.";
+        };
+    } else {
+        statusText.innerText = "Speech recognition not supported. Please type your answer.";
+        micBtn.style.display = 'none';
+    }
+
+    micBtn.addEventListener('click', function () {
+        if (!recognition) return;
+
+        if (!isListening) {
+            recognition.start();
+        } else {
+            isListening = false;
+            recognition.stop();
+        }
+    });
+
+    function resetTranscript() {
+        finalTranscript = "";
+        answerInput.value = "";
+    }
+
+    async function fetchQuestion() {
+        try {
+            const response = await fetch('/get_question?t=' + Date.now());
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                questionText.innerText = data.question;
+                currentQuestionNo = data.question_no;
+
+                resetTranscript();
+                resetEmotionBuffer();
+
+                resultContainer.classList.add('hidden-el');
+                answerInput.disabled = false;
+                sendBtn.disabled = false;
+                micBtn.disabled = false;
+
+                statusText.innerText = "Type your answer or use the microphone";
+                emotionLabel.innerText = "Emotion: Detecting...";
+            } else {
+                questionText.innerText = "Interview Completed! Check your dashboard for feedback.";
+                answerInput.style.display = 'none';
+                micBtn.style.display = 'none';
+                sendBtn.style.display = 'none';
+                resultContainer.classList.add('hidden-el');
+                statusText.innerText = "Interview finished.";
+
+                if (emotionInterval) {
+                    clearInterval(emotionInterval);
+                    emotionInterval = null;
+                }
+            }
+        } catch (error) {
+            console.error("fetchQuestion error:", error);
+            questionText.innerText = "Error loading question.";
+            statusText.innerText = "Please refresh and try again.";
+        }
+    }
+
+    async function saveEmotionToDatabase(emotionData) {
+        try {
+            await fetch('/save-emotion', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    question_no: currentQuestionNo,
+                    dominant_emotion: emotionData.dominant_emotion,
+                    confidence: emotionData.confidence,
+                    expressions: emotionData.expressions
+                })
+            });
+        } catch (error) {
+            console.error("Emotion save error:", error);
+        }
+    }
+
+    sendBtn.addEventListener('click', async function () {
+        if (recognition && isListening) {
+            isListening = false;
+            recognition.stop();
+        }
+
+        const answer = answerInput.value.trim();
+        if (!answer) return alert("Enter answer");
+
+        sendBtn.disabled = true;
+        micBtn.disabled = true;
+        answerInput.disabled = true;
+        statusText.innerText = "Submitting your answer...";
+
+        const finalEmotion = getFinalEmotion();
+        const capturedImage = captureFrame();
+
+        await saveEmotionToDatabase(finalEmotion);
+
+        try {
+            const res = await fetch('/submit-answer?t=' + Date.now(), {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    answer: answer,
+                    image: capturedImage,
+                    frontend_emotion: finalEmotion
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                resultRating.innerText = data.rating;
+                resultScore.innerText = data.score;
+                resultFeedback.innerText = data.feedback;
+                resultContainer.classList.remove('hidden-el');
+                statusText.innerText = "Answer submitted successfully";
+            } else {
+                alert(data.message || "Something went wrong.");
+                sendBtn.disabled = false;
+                micBtn.disabled = false;
+                answerInput.disabled = false;
+                statusText.innerText = "Try again";
+            }
+        } catch (error) {
+            console.error("submit answer error:", error);
+            alert("Server error while submitting answer.");
+            sendBtn.disabled = false;
+            micBtn.disabled = false;
+            answerInput.disabled = false;
+            statusText.innerText = "Server error. Please try again.";
+        }
+    });
+
+    nextBtn.addEventListener('click', async function () {
+        await fetchQuestion();
+    });
+
+    function setFaceGuideStatus(isGood) {
+        if (isGood) {
+            faceGuide.classList.remove('bad');
+            faceGuide.classList.add('good');
+
+            facePositionStatus.innerText = "Face positioned correctly";
+            facePositionStatus.classList.remove('text-red-500');
+            facePositionStatus.classList.add('text-green-500');
+        } else {
+            faceGuide.classList.remove('good');
+            faceGuide.classList.add('bad');
+
+            facePositionStatus.innerText = "Keep your face inside the dotted guide";
+            facePositionStatus.classList.remove('text-green-500');
+            facePositionStatus.classList.add('text-red-500');
+        }
+    }
+
+    function isFaceInsideGuide(box) {
+        const videoWidth = video.videoWidth || 320;
+        const videoHeight = video.videoHeight || 240;
+
+        const scaleX = 320 / videoWidth;
+        const scaleY = 240 / videoHeight;
+
+        const faceLeft = box.x * scaleX;
+        const faceTop = box.y * scaleY;
+        const faceRight = (box.x + box.width) * scaleX;
+        const faceBottom = (box.y + box.height) * scaleY;
+
+        const guideWidth = 210;
+        const guideHeight = 220;
+
+        const guideLeft = (320 - guideWidth) / 2;
+        const guideTop = (240 - guideHeight) / 2;
+        const guideRight = guideLeft + guideWidth;
+        const guideBottom = guideTop + guideHeight;
+
+        const tolerance = 8;
+
+        return (
+            faceLeft >= guideLeft - tolerance &&
+            faceRight <= guideRight + tolerance &&
+            faceTop >= guideTop - tolerance &&
+            faceBottom <= guideBottom + tolerance
+        );
+    }
+
+    async function loadModels() {
+        try {
+            emotionLabel.innerText = "Emotion: Loading models...";
+
+            await faceapi.nets.tinyFaceDetector.loadFromUri('/static/models');
+            console.log("Tiny face detector loaded");
+
+            await faceapi.nets.faceExpressionNet.loadFromUri('/static/models');
+            console.log("Face expression model loaded");
+
+            emotionLabel.innerText = "Emotion: Starting camera...";
+        } catch (error) {
+            console.error("MODEL LOAD ERROR:", error);
+            emotionLabel.innerText = "Emotion: Model loading failed - check console";
+        }
+    }
+
+    async function startVideo() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: false
+            });
+
+            video.srcObject = stream;
+        } catch (error) {
+            console.error("Camera error:", error);
+            emotionLabel.innerText = "Emotion: Camera permission denied";
+            setFaceGuideStatus(false);
+        }
+    }
+
+    video.addEventListener('play', () => {
+        if (emotionInterval) clearInterval(emotionInterval);
+
+        emotionInterval = setInterval(async () => {
+            try {
+                const detection = await faceapi
+                    .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                    .withFaceExpressions();
+
+                if (detection) {
+                    const insideGuide = isFaceInsideGuide(detection.detection.box);
+                    setFaceGuideStatus(insideGuide);
+
+                    addEmotionFrame(detection.expressions);
+
+                    const finalEmotion = getFinalEmotion();
+
+                    emotionLabel.innerText =
+                        "Emotion: " +
+                        formatEmotionLabel(finalEmotion.dominant_emotion, finalEmotion.confidence);
+
+                } else {
+                    emotionLabel.innerText = "Emotion: Face not detected";
+                    setFaceGuideStatus(false);
+                }
+            } catch (error) {
+                console.error("Emotion detection error:", error);
+                setFaceGuideStatus(false);
+            }
+        }, 700);
+    });
+
+    window.onload = async function () {
+        try {
+            await loadModels();
+            await startVideo();
+        } catch (error) {
+            console.error("Model loading error:", error);
+            emotionLabel.innerText = "Emotion: Model loading failed";
+            setFaceGuideStatus(false);
+        }
+
+        fetchQuestion();
+    };
+</script>
+{% endblock %}

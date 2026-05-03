@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Interview Assistant{% endblock %}</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- ✅ FACE API (FIXED) -->
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body id="body" class="bg-gray-100 dark:bg-gray-900">
+
+{% if session.get('user_name') %}
+
+<div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <div class="w-64 sidebar-gradient text-white hidden md:flex flex-col sticky top-0 h-screen">
+
+        <div class="p-6">
+            <h2 class="text-2xl font-bold flex items-center gap-2">
+                <i class="fas fa-robot"></i> AI Prep
+            </h2>
+        </div>
+
+        <nav class="flex-grow mt-6">
+
+            <a href="{{ url_for('dashboard') }}" class="flex items-center px-6 py-4 hover:bg-white/10">
+                <i class="fas fa-home mr-3"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('practice') }}" class="flex items-center px-6 py-4 hover:bg-white/10">
+                <i class="fas fa-microphone-alt mr-3"></i> Interviews
+            </a>
+
+            <a href="{{ url_for('progress') }}" class="flex items-center px-6 py-4 hover:bg-white/10">
+                <i class="fas fa-chart-line mr-3"></i> Progress
+            </a>
+
+            <a href="{{ url_for('settings') }}" class="flex items-center px-6 py-4 hover:bg-white/10">
+                <i class="fas fa-cog mr-3"></i> Settings
+            </a>
+
+        </nav>
+
+        <div class="p-6">
+            <a href="{{ url_for('logout') }}"
+               class="w-full flex items-center justify-center gap-2 bg-red-500/20 hover:bg-red-500 py-3 rounded-xl">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Main -->
+    <div class="flex-1 flex flex-col">
+
+        <!-- Top Nav -->
+        <header class="bg-white dark:bg-gray-800 px-8 py-4 flex justify-between items-center">
+
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-white">
+                {% block page_title %}Dashboard{% endblock %}
+            </h2>
+
+            <!-- Profile -->
+            <div class="relative">
+                <button onclick="toggleProfileMenu()" class="flex items-center gap-4">
+
+                    <span class="text-sm text-gray-500 dark:text-gray-400 hidden sm:block">
+                        {{ session.get('user_email', '') }}
+                    </span>
+
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold">
+                        {{ session.get('user_name', 'U')[0] | upper }}
+                    </div>
+                </button>
+
+                <!-- Dropdown -->
+                <div id="profileDropdown"
+                     class="hidden absolute right-0 mt-3 w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-xl">
+
+                    <div class="p-4 border-b dark:border-gray-700">
+                        <p class="font-bold dark:text-white">
+                            {{ session.get('user_name', '') }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            {{ session.get('user_email', '') }}
+                        </p>
+                    </div>
+
+                    <a href="/settings" class="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        Settings
+                    </a>
+
+                    <button onclick="toggleDarkMode()" class="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        Toggle Dark Mode
+                    </button>
+
+                    <a href="/logout" class="block px-4 py-3 text-red-500 hover:bg-red-100">
+                        Logout
+                    </a>
+
+                </div>
+            </div>
+
+        </header>
+
+        <!-- Content -->
+        <main class="p-8 flex-1">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+</div>
+
+{% else %}
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 to-purple-700">
+    {% block public_content %}{% endblock %}
+</div>
+
+{% endif %}
+
+{% block extra_js %}{% endblock %}
+
+<script>
+    const body = document.getElementById("body");
+
+    if (localStorage.getItem("theme") === "dark") {
+        body.classList.add("dark");
+    }
+
+    function toggleDarkMode() {
+        body.classList.toggle("dark");
+
+        if (body.classList.contains("dark")) {
+            localStorage.setItem("theme", "dark");
+        } else {
+            localStorage.setItem("theme", "light");
+        }
+    }
+
+    function toggleProfileMenu() {
+        document.getElementById("profileDropdown").classList.toggle("hidden");
+    }
+</script>
+
+</body>
+</html>

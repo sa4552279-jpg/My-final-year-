@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Assessment | AI Prep{% endblock %}
+
+{% block extra_css %}
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block page_title %}Skill Assessment{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Left Column: User Profile & Badge -->
+    <div class="lg:col-span-1 space-y-6">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-[2.5rem] shadow-xl text-center border border-indigo-50 dark:border-gray-700">
+            <div class="w-32 h-32 bg-indigo-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-white dark:border-gray-600 shadow-lg">
+                <i class="fas fa-user-graduate text-5xl text-indigo-600 dark:text-indigo-400"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                {{ session['user_name'] }}
+            </h2>
+
+            <p class="text-indigo-500 dark:text-indigo-400 font-semibold uppercase tracking-wider text-sm mt-1">
+                Level: {{ badge }}
+            </p>
+            
+            <div class="mt-8 pt-8 border-t border-gray-100 dark:border-gray-700 grid grid-cols-2 gap-4">
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-gray-800 dark:text-white">{{ total_interviews }}</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold">Sessions</p>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-emerald-500">{{ skills['Technical'] }}</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold">Tech Rating</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expertise Tags -->
+        <div class="bg-indigo-900 dark:bg-gray-800 text-white p-8 rounded-[2.5rem] shadow-xl border dark:border-gray-700">
+            <h3 class="font-bold mb-4 flex items-center gap-2">
+                <i class="fas fa-award text-amber-400"></i> Domain Expertise
+            </h3>
+
+            <div class="flex flex-wrap gap-2">
+                <span class="bg-white/10 px-4 py-2 rounded-full text-xs font-medium border border-white/20">Problem Solver</span>
+                <span class="bg-white/10 px-4 py-2 rounded-full text-xs font-medium border border-white/20">Fast Learner</span>
+                <span class="bg-white/10 px-4 py-2 rounded-full text-xs font-medium border border-white/20">Articulate</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Charts & Analysis -->
+    <div class="lg:col-span-2 space-y-8">
+
+        <!-- Radar Chart Container -->
+        <div class="bg-white dark:bg-gray-800 p-10 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700">
+            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-8 flex items-center gap-2">
+                <i class="fas fa-chart-pie text-indigo-500"></i> Performance Breakdown
+            </h3>
+
+            <div class="max-w-md mx-auto">
+                <canvas id="skillsRadar"></canvas>
+            </div>
+        </div>
+
+        <!-- Skill Progress Bars -->
+        <div class="bg-white dark:bg-gray-800 p-10 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700">
+            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-8">
+                Detailed Proficiencies
+            </h3>
+
+            <div class="space-y-6">
+                {% for skill, value in skills.items() %}
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm font-bold text-gray-600 dark:text-gray-300">{{ skill }}</span>
+                        <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">{{ (value * 10) | int }}%</span>
+                    </div>
+
+                    <div class="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3">
+                        <div class="bg-indigo-500 h-3 rounded-full transition-all duration-1000" style="width: {{ value * 10 }}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var skillsData = JSON.parse("{{ skills | tojson }}");
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('skillsRadar').getContext('2d');
+        const isDark = document.getElementById("body").classList.contains("dark");
+
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Technical', 'Communication', 'Problem Solving', 'Confidence', 'Clarity'],
+                datasets: [{
+                    label: 'Current Skill Level',
+                    data: [
+                        skillsData['Technical'], 
+                        skillsData['Communication'], 
+                        skillsData['Problem Solving'], 
+                        skillsData['Confidence'], 
+                        skillsData['Clarity']
+                    ],
+                    fill: true,
+                    backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                    borderColor: '#4f46e5',
+                    pointBackgroundColor: '#4f46e5',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#4f46e5',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true,
+                            color: isDark ? '#374151' : '#e5e7eb'
+                        },
+                        grid: {
+                            color: isDark ? '#374151' : '#e5e7eb'
+                        },
+                        pointLabels: {
+                            color: isDark ? '#e5e7eb' : '#374151',
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            }
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 10,
+                        ticks: { 
+                            stepSize: 2,
+                            display: false 
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                },
+                maintainAspectRatio: true
+            }
+        });
+    });
+</script>
+{% endblock %}

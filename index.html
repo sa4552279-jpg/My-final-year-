@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Assistant</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+        }
+
+        .hero-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            box-shadow: 0 20px 45px rgba(79, 70, 229, 0.12);
+        }
+
+        .primary-btn {
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            transition: all 0.3s ease;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(79, 70, 229, 0.25);
+        }
+
+        .secondary-btn {
+            border: 2px solid #4f46e5;
+            color: #4f46e5;
+            transition: all 0.3s ease;
+        }
+
+        .secondary-btn:hover {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.10);
+        }
+
+        .step-circle {
+            width: 58px;
+            height: 58px;
+            border-radius: 9999px;
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 22px;
+            margin: 0 auto 16px;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-center text-lg shadow-md">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900">AI Interview Assistant</h1>
+                    <p class="text-xs text-gray-500">Final Year Project</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="/login" class="secondary-btn px-5 py-2 rounded-xl font-semibold">Login</a>
+                <a href="/signup" class="primary-btn px-5 py-2 rounded-xl font-semibold text-white">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="px-6 py-16 md:py-24">
+        <div class="max-w-6xl mx-auto">
+            <div class="hero-card p-8 md:p-14">
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div>
+                        <span class="inline-block px-4 py-2 rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold mb-5">
+                            AI-Powered Interview Practice
+                        </span>
+
+                        <h2 class="text-4xl md:text-5xl font-bold leading-tight text-gray-900 mb-5">
+                            Practice smarter with your own
+                            <span class="text-indigo-600">AI Interview Assistant</span>
+                        </h2>
+
+                        <p class="text-lg text-gray-600 leading-relaxed mb-8">
+                            Prepare for technical interviews with AI-generated questions, answer by voice or text,
+                            and receive instant scores, ratings, and feedback to improve your performance.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <a href="/signup" class="primary-btn text-white px-7 py-4 rounded-2xl font-semibold text-center">
+                                Get Started
+                            </a>
+                            <a href="/login" class="secondary-btn px-7 py-4 rounded-2xl font-semibold text-center">
+                                Login to Dashboard
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-3xl p-8 border border-indigo-100">
+                        <div class="space-y-5">
+                            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i class="fas fa-briefcase text-indigo-600"></i>
+                                    <h3 class="font-semibold">Role-Based Questions</h3>
+                                </div>
+                                <p class="text-sm text-gray-600">Generate interview questions based on selected role and level.</p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i class="fas fa-microphone text-indigo-600"></i>
+                                    <h3 class="font-semibold">Voice & Text Answers</h3>
+                                </div>
+                                <p class="text-sm text-gray-600">Answer interview questions using microphone or typed input.</p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i class="fas fa-chart-line text-indigo-600"></i>
+                                    <h3 class="font-semibold">Instant AI Evaluation</h3>
+                                </div>
+                                <p class="text-sm text-gray-600">Receive score, rating, and personalized feedback instantly.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="px-6 py-12">
+        <div class="max-w-6xl mx-auto text-center">
+            <h3 class="text-3xl font-bold mb-3">How It Works</h3>
+            <p class="text-gray-600 max-w-2xl mx-auto mb-12">
+                A simple and interactive process to help users prepare for interviews effectively.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="feature-card">
+                    <div class="step-circle">1</div>
+                    <h4 class="text-xl font-bold mb-3">Choose Role & Level</h4>
+                    <p class="text-gray-600">
+                        Select your target role and difficulty level to begin a personalized interview session.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="step-circle">2</div>
+                    <h4 class="text-xl font-bold mb-3">Answer Questions</h4>
+                    <p class="text-gray-600">
+                        Respond to AI-generated questions through voice input or typed answers.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="step-circle">3</div>
+                    <h4 class="text-xl font-bold mb-3">Get AI Feedback</h4>
+                    <p class="text-gray-600">
+                        View ratings, scores, and feedback to understand strengths and improve weak areas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="px-6 py-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold mb-3">Core Features</h3>
+                <p class="text-gray-600">Built to support smart interview preparation in a simple and practical way.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="feature-card text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mb-5">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">AI Question Generation</h4>
+                    <p class="text-gray-600">
+                        Questions are dynamically generated based on role, experience level, and interview type.
+                    </p>
+                </div>
+
+                <div class="feature-card text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mb-5">
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Answer Evaluation</h4>
+                    <p class="text-gray-600">
+                        Each answer is evaluated with a score, rating, and detailed feedback to guide improvement.
+                    </p>
+                </div>
+
+                <div class="feature-card text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mb-5">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Progress Tracking</h4>
+                    <p class="text-gray-600">
+                        Users can review previous interview results and monitor their performance over time.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="px-6 pb-20 pt-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="hero-card p-10 md:p-12 text-center">
+                <h3 class="text-3xl font-bold mb-4">Start Practicing Today</h3>
+                <p class="text-gray-600 text-lg mb-8">
+                    Build confidence, improve communication, and prepare for your next interview with AI support.
+                </p>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="/signup" class="primary-btn text-white px-8 py-4 rounded-2xl font-semibold text-center">
+                        Create Account
+                    </a>
+                    <a href="/login" class="secondary-btn px-8 py-4 rounded-2xl font-semibold text-center">
+                        Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white py-8">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <h4 class="text-lg font-semibold">AI Interview Assistant</h4>
+            <p class="text-slate-400 mt-2">Final Year Project • Built using Flask, SQLite, and OpenAI API</p>
+        </div>
+    </footer>
+
+</body>
+</html>
